@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Embedded into the binary (build.rs) so `cargo run` and the bare binary get the
+     right name in ⌘-Tab and the menu bar. tools/bundle.sh writes the .app's own copy. -->
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key><string>Livingstone</string>
+    <key>CFBundleDisplayName</key><string>Livingstone</string>
+    <key>CFBundleIdentifier</key><string>dev.eigentaur.livingstone</string>
+    <key>CFBundleExecutable</key><string>livingstone</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>NSHighResolutionCapable</key><true/>
+</dict>
+</plist>

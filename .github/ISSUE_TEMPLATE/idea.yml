@@ -1,0 +1,16 @@
+name: Suggest an improvement
+description: Something Livingstone could do, or do better.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: What gets in the way today, or what you do instead.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+      description: Livingstone leaves a lot out on purpose, so a small change is more likely to make it in.

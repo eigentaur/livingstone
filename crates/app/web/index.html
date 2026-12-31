@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Livingstone · Demo</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; }
+  .dialog { position: fixed; inset: 0; display: grid; place-items: center; background: rgb(0 0 0 / .18); font: 13px -apple-system, system-ui, sans-serif; color: #222; }
+  .dialog[hidden] { display: none; }
+  .dialog > div { width: 380px; padding: 20px 20px 16px; background: #fff; border: 1px solid #ddd; border-radius: 10px; box-shadow: 0 12px 40px rgb(0 0 0 / .18); }
+  .dialog h1 { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
+  .dialog .sub { margin: 0 0 14px; color: #555; }
+  .dialog ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  .dialog li { display: grid; grid-template-columns: 22px 1fr; align-items: start; line-height: 1.4; color: #444; }
+  .dialog li svg { width: 15px; height: 15px; margin-top: 1px; color: #777; }
+  .dialog kbd { font: inherit; padding: 0 4px; border: 1px solid #ddd; border-radius: 4px; background: #f6f6f6; }
+  #fullscreen > div { width: 400px; padding: 24px 28px 22px; border-radius: 14px; text-align: center; }
+  #fullscreen img { display: block; margin: 0 auto 12px; }
+  #fullscreen h1 { margin-bottom: 8px; font: 600 24px ui-serif, "New York", Charter, Georgia, serif; letter-spacing: -0.015em; }
+  #fullscreen .sub { margin-bottom: 18px; font-size: 14px; line-height: 1.5; text-wrap: pretty; }
+  #fullscreen ul { padding: 14px 0 0; border-top: 1px solid rgb(128 128 128 / .22); text-align: left; }
+  #fullscreen .buttons { margin-top: 20px; }
+  #fullscreen button { flex: 1; padding: 8px 12px; border-radius: 8px; font-weight: 500; }
+  .dialog .buttons { margin-top: 16px; display: flex; justify-content: flex-end; gap: 8px; }
+  .dialog button { font: inherit; padding: 4px 12px; border-radius: 6px; border: 1px solid #d4d4d4; background: #fff; color: #222; cursor: default; }
+  .dialog button.primary { background: #2f6fe4; border-color: #2f6fe4; color: #fff; }
+  @media (prefers-color-scheme: dark) {
+    html, body { background: #1e1e1e; }
+    .dialog { background: rgb(0 0 0 / .4); color: #e5e5e5; }
+    .dialog > div { background: #2c2c2e; border-color: #48484a; }
+    .dialog .sub, .dialog li { color: #b0b0b5; }
+    .dialog li svg { color: #98989d; }
+    .dialog kbd { background: #3a3a3c; border-color: #545458; }
+    .dialog button { background: #3a3a3c; border-color: #545458; color: #e5e5e5; }
+    .dialog button.primary { background: #0070e0; border-color: #0070e0; }
+  }
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; font: 15px -apple-system, system-ui, sans-serif; color: #888; }
+</style>
+</head>
+<body>
+<div id="loading">Loading Livingstone…</div>
+<div id="fullscreen" class="dialog" hidden role="dialog" aria-labelledby="fullscreen-title">
+  <div>
+    <img src="hat.webp" width="120" height="87" alt="">
+    <h1 id="fullscreen-title">Livingstone, in your browser</h1>
+    <p class="sub">This is the Mac app, opened on a made-up shop. Browse the tables, change some rows, run a query. Reload and it's all back as it was.</p>
+    <ul>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg><span>Postgres and your own SQLite files need the Mac app.</span></li>
+      <li class="keys-only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.01"/><path d="M10 8h.01"/><path d="M14 8h.01"/><path d="M18 8h.01"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/><path d="M7 16h10"/></svg><span>In full screen, shortcuts the browser normally keeps, like <kbd>⌘T</kbd> and <kbd>⌘W</kbd>, go to the app. Hold <kbd>Esc</kbd> to leave.</span></li>
+      <li class="fs-only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span>Full screen gives you more room.</span></li>
+    </ul>
+    <div class="buttons"><button class="later">Start here</button><button class="primary">Start in full screen</button></div>
+  </div>
+</div>
+<div id="ended" class="dialog" hidden role="dialog" aria-labelledby="ended-title">
+  <div>
+    <h1 id="ended-title">Demo closed</h1>
+    <p class="sub">Your changes are gone. Start again with a fresh copy of the sample database.</p>
+    <div class="buttons"><button class="back" hidden>Back to the site</button><button class="primary again">Start again</button></div>
+  </div>
+</div>
+<script type="module">
+  Error.stackTraceLimit = 200;
+  // ?gl forces WebGL (headless Chrome screenshots cannot see WebGPU).
+  globalThis.livingstoneWebGl = () => new URLSearchParams(location.search).has('gl');
+  // Development aids (LIVINGSTONE_OPEN, LIVINGSTONE_CLICK, …) come from the URL here.
+  globalThis.livingstoneParam = (name) => new URLSearchParams(location.search).get(name) ?? undefined;
+  // Full screen and the keyboard, for the buttons at the top right. In full screen,
+  // Chrome and Edge can hand the page keys the browser keeps for itself (⌘W, ⌘N,
+  // Esc), which the app needs (Keyboard Lock). Captured by default, and Esc must then
+  // be held to leave. Safari and Firefox have no such thing.
+  const root = document.documentElement;
+  const enter = root.requestFullscreen?.bind(root) ?? root.webkitRequestFullscreen?.bind(root);
+  const leave = document.exitFullscreen?.bind(document) ?? document.webkitExitFullscreen?.bind(document);
+  const isFull = () => !!(document.fullscreenElement ?? document.webkitFullscreenElement);
+  const canLock = !!navigator.keyboard?.lock;
+  let wantKeys = true;
+  const applyKeys = () => {
+    if (!canLock) return;
+    if (isFull() && wantKeys) navigator.keyboard.lock().catch(() => {});
+    else navigator.keyboard.unlock();
+  };
+  document.addEventListener('fullscreenchange', applyKeys);
+  document.addEventListener('webkitfullscreenchange', applyKeys);
+  globalThis.livingstoneCanFullscreen = () => !!enter;
+  globalThis.livingstoneFullscreen = isFull;
+  globalThis.livingstoneToggleFullscreen = () => { Promise.resolve(isFull() ? leave() : enter()).catch(() => {}); };
+  globalThis.livingstoneCanCaptureKeys = () => canLock;
+  // Captured only counts in full screen. Capturing from outside it enters it.
+  globalThis.livingstoneKeysCaptured = () => canLock && wantKeys && isFull();
+  globalThis.livingstoneToggleKeys = () => {
+    if (!isFull()) { wantKeys = true; Promise.resolve(enter()).catch(() => {}); return; }
+    wantKeys = !wantKeys; applyKeys();
+  };
+  // Exports: the browser downloads the file.
+  globalThis.livingstoneDownload = (name, text) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: name.endsWith('.json') ? 'application/json' : 'text/csv' }));
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  };
+  // Eject and ⌘Q: close the tab if the browser lets the page (it does for a tab
+  // opened from the site), otherwise say the demo is over.
+  globalThis.livingstoneQuit = () => {
+    if (isFull()) Promise.resolve(leave()).catch(() => {});
+    window.close();
+    setTimeout(() => {
+      const ended = document.getElementById('ended');
+      document.getElementById('fullscreen')?.remove();
+      document.querySelector('canvas')?.remove();
+      const back = ended.querySelector('.back');
+      if (document.referrer && new URL(document.referrer).origin !== location.origin) { back.onclick = () => { location.href = document.referrer; }; back.hidden = false; }
+      ended.querySelector('.again').onclick = () => location.reload();
+      ended.hidden = false;
+      ended.querySelector('.again').focus();
+    }, 200);
+  };
+  import init from './livingstone.js';
+  // The app comes in two files, since Cloudflare takes none over 25 MB (tools/web.sh).
+  // Read as one, so it still compiles while it downloads.
+  const parts = await Promise.all([1, 2].map(n => fetch(`livingstone_bg.${n}.wasm`)));
+  if (!parts.every(p => p.ok)) throw new Error('The demo could not be downloaded.');
+  const { readable, writable } = new TransformStream();
+  (async () => {
+    for (const part of parts) await part.body.pipeTo(writable, { preventClose: true });
+    await writable.close();
+  })().catch(() => {}); // init() fails with the same error.
+  await init({ module_or_path: new Response(readable, { headers: { 'Content-Type': 'application/wasm' } }) });
+  document.getElementById('loading').remove();
+
+  // Say what the demo is once the app is up, and offer full screen. Browsers only
+  // allow full screen from a click, so this is a page dialog over the app. Skipped
+  // for the LIVINGSTONE_ test hooks.
+  const testing = [...new URLSearchParams(location.search).keys()].some(k => k.startsWith('LIVINGSTONE_'));
+  if (!testing) {
+    const dialog = document.getElementById('fullscreen');
+    const full = dialog.querySelector('.primary'), later = dialog.querySelector('.later');
+    const close = () => { dialog.remove(); document.querySelector('canvas')?.focus(); };
+    if (!enter || isFull()) {
+      // Nothing to offer: one button that closes it.
+      full.remove(); dialog.querySelectorAll('.fs-only, .keys-only').forEach(li => li.remove()); later.className = 'primary'; later.textContent = 'Start';
+    }
+    // One line about full screen: the shortcuts where the browser hands them over.
+    dialog.querySelector(canLock ? '.fs-only' : '.keys-only')?.remove();
+    dialog.hidden = false;
+    dialog.querySelector('.primary').focus();
+    full.onclick = () => { Promise.resolve(enter()).catch(() => {}); close(); };
+    later.onclick = close;
+    dialog.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  }
+</script>
+</body>
+</html>

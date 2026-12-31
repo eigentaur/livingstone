@@ -1,0 +1,7 @@
+// The landing page and the browser demo at Cloudflare. tools/site.sh makes the folder.
+{
+  "name": "livingstone",
+  "compatibility_date": "2026-12-30",
+  "assets": { "directory": "./target/site" },
+  "routes": [{ "pattern": "livingstone.eigentaur.dev", "custom_domain": true }]
+}

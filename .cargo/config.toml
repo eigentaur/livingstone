@@ -1,0 +1,6 @@
+# `cargo run -p livingstone` signs the app before starting it (tools/run.sh).
+[target.aarch64-apple-darwin]
+runner = "tools/run.sh"
+
+[target.x86_64-apple-darwin]
+runner = "tools/run.sh"

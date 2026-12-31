@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Livingstone · Database Explorer</title>
+<style>
+  :root { --ink: #1d1b18; --muted: #6f6a62; --bg: #faf7f1; --card: #fff; --line: #e8e2d6; --blue: #2f6fe4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif; color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+  header { position: sticky; top: 0; z-index: 10; background: rgb(250 247 241 / .82); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid transparent; transition: border-color .2s; }
+  header.scrolled { border-bottom-color: var(--line); }
+  nav { display: flex; align-items: center; height: 64px; }
+  nav .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; font-weight: 650; font-size: 18px; letter-spacing: -0.015em; }
+  nav .brand img { width: 34px; height: auto; transform: translateY(1px); }
+  nav .links { margin-left: auto; display: flex; align-items: center; gap: 22px; font-size: 15px; font-weight: 500; }
+  nav .links a { text-decoration: none; color: var(--muted); transition: color .15s; }
+  nav .links a:hover { color: var(--ink); }
+  nav .links a.pill { color: #fff; background: var(--ink); padding: 7px 14px; border-radius: 8px; }
+  nav .links a.pill:hover { color: #fff; background: #000; }
+  .hero { text-align: center; padding: 40px 0 40px; }
+  .hero img.hat { width: 280px; height: auto; display: block; margin: 0 auto 28px; transform: translateX(4.5%); }
+  h1 { font-size: 64px; line-height: 1.05; letter-spacing: -0.025em; margin: 0 0 16px; }
+  .lede { font-size: 22px; font-weight: 400; line-height: 1.35; color: #4a453e; margin: 0 auto 10px; }
+  .aside { font-size: 17px; font-style: italic; color: var(--muted); margin: 0 auto 44px; }
+  .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 10px; font-weight: 600; font-size: 16px; text-decoration: none; border: 1px solid var(--line); background: var(--card); }
+  .btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .small { font-size: 13px; color: var(--muted); margin-top: 16px; }
+  .shot { margin: 48px auto 96px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 30px 80px rgb(60 40 10 / .14), 0 2px 6px rgb(0 0 0 / .05); }
+  .shot img { display: block; width: 100%; }
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px 48px; padding: 96px 0 80px; }
+  .features h3 { font-size: 19px; margin: 0 0 6px; letter-spacing: -0.01em; }
+  .features p { margin: 0; color: var(--muted); text-wrap: balance; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; padding-bottom: 96px; }
+  .pair figure { margin: 0; }
+  .pair img { width: 100%; border-radius: 12px; border: 1px solid var(--line); display: block; }
+  .pair figcaption { margin-top: 12px; font-weight: 600; }
+  .pair figcaption span { font-weight: 400; color: var(--muted); }
+  .kicker { font: 13px ui-monospace, "SF Mono", Menlo, monospace; color: var(--muted); letter-spacing: .02em; }
+  .shrug { color: var(--blue); }
+  .nope { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; padding: 96px 0; }
+  .nope span { font-weight: 600; padding: 10px 18px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); }
+  .nope span::before { content: "✕ "; color: #c2410c; }
+  .why { display: grid; grid-template-columns: 1fr 1.3fr; gap: 48px; align-items: center; padding: 0 0 96px; }
+  .why h2 { font-size: 40px; letter-spacing: -0.03em; line-height: 1.1; margin: 0 0 12px; }
+  .why p { color: var(--muted); margin: 0; font-size: 19px; }
+  .why img { width: 100%; border-radius: 12px; border: 1px solid var(--line); display: block; box-shadow: 0 20px 50px rgb(60 40 10 / .1); }
+  .features h3 { font-size: 20px; }
+  .opinions { font-size: 40px; letter-spacing: -0.03em; margin: 96px 0 0; }
+  .opinions + .features { padding-top: 40px; }
+  .end { text-align: center; padding: 72px 0 96px; border-top: 1px solid var(--line); }
+  .end h2 { font-size: 40px; letter-spacing: -0.03em; margin: 0 0 24px; }
+  .features h3 .new { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--blue); background: rgb(47 111 228 / .1); padding: 2px 7px; border-radius: 999px; vertical-align: 3px; margin-left: 6px; }
+  .features code { font: 0.9em ui-monospace, "SF Mono", Menlo, monospace; }
+  .more { text-align: center; padding-bottom: 96px; margin: 0; }
+  .more a { color: var(--blue); text-decoration: none; font-weight: 600; }
+  @media (max-width: 860px) { .features { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .features { grid-template-columns: 1fr; } h1 { font-size: 44px; } }
+  .scope h2 { font-size: 40px; letter-spacing: -0.03em; line-height: 1.1; margin: 0 0 16px; }
+  .scope p { color: var(--muted); font-size: 19px; margin: 0 0 14px; }
+  .scope { display: grid; grid-template-columns: 1fr 1.1fr; gap: 56px; align-items: start; padding: 24px 0 80px; }
+  .scope h2 { margin: 0; }
+  @media (max-width: 860px) { .scope { grid-template-columns: 1fr; gap: 28px; } }
+
+  .serif { font-family: ui-serif, "New York", Charter, Georgia, serif; font-weight: 600; font-size: 21px; letter-spacing: -0.01em; }
+  .hero.split { display: grid; grid-template-columns: 1.15fr .85fr; align-items: center; gap: 24px; text-align: left; padding: 72px 0 24px; }
+  .split .hat { width: 100%; max-width: 420px; margin: 0; transform: none; justify-self: end; }
+  .split .cta { justify-content: flex-start; }
+  .split h1.name { font-family: ui-serif, "New York", Charter, Georgia, serif; font-weight: 600; font-size: 104px; letter-spacing: -0.035em; line-height: .95; margin: 10px 0 20px; }
+  .split .kind { font: 600 13px ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .14em; text-transform: uppercase; color: #a0522d; margin: 0; }
+  .split .lede { font-family: ui-serif, "New York", Charter, Georgia, serif; font-style: italic; font-size: 30px; color: var(--ink); margin: 0 0 10px; }
+  .split .aside { font-style: normal; font-size: 18px; margin: 0 0 32px; }
+  .theme { position: relative; display: flex; width: max-content; margin: 20px auto 0; padding: 2px; border: 0; border-radius: 8px; background: #ddd5c5; font-size: 13px; font-weight: 500; }
+  .theme legend, .theme input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .theme label { position: relative; padding: 4px 13px; border-radius: 6px; color: var(--muted); cursor: pointer; transition: color .15s, background .15s; }
+  .theme label:hover { color: var(--ink); }
+  .theme label:has(:checked) { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgb(60 40 10 / .14); }
+  .theme label:has(:focus-visible) { outline: 2px solid var(--blue); outline-offset: 1px; }
+  .look { margin: 40px 0 88px; }
+  .shot { position: relative; margin: 0; }
+  .shot img { height: auto; }
+  .shot .dark { position: absolute; inset: 0; opacity: 0; transition: opacity .2s; }
+  .look:has([value=dark]:checked) .dark { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .shot .dark { transition: none; } }
+  @media (max-width: 860px) {
+    .hero.split { grid-template-columns: minmax(0, 1fr); padding-top: 32px; }
+    .hero.split img.hat { order: -1; justify-self: start; width: 220px; margin: 0; transform: none; }
+    .scope { grid-template-columns: minmax(0, 1fr); }
+    .split h1.name { font-size: clamp(52px, 17vw, 104px); }
+    .split .lede { font-size: clamp(23px, 6.6vw, 30px); }
+  }
+  @media (max-width: 560px) {
+    .wrap { padding: 0 20px; }
+    nav .links a:not(.pill) { display: none; }
+    .look { margin-bottom: 56px; }
+    footer { flex-wrap: wrap; gap: 8px 24px; }
+  }
+  .demo-note { max-width: 640px; line-height: 1.45; }
+  footer { padding: 28px 0 40px; color: var(--muted); font-size: 14px; display: flex; justify-content: space-between; }
+  .look { margin-bottom: 64px; }
+  .scope { padding: 0 0 56px; gap: 28px 56px; }
+  .made { display: grid; grid-template-columns: 1fr 1.1fr; gap: 16px 56px; align-items: start; padding: 8px 0 64px; }
+  .made h2 { font-size: 40px; letter-spacing: -0.03em; line-height: 1.1; margin: 0; text-wrap: balance; }
+  .made p { color: var(--muted); font-size: 19px; margin: 0; }
+  .made .btn { margin-top: 32px; }
+  footer { border-top: 1px solid var(--line); }
+  @media (max-width: 860px) { .made { grid-template-columns: minmax(0, 1fr); } }
+  /* On a small screen a tap on the screenshot shows it as tall as the screen, to swipe through. */
+  .zoom { display: none; }
+  .full { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #1d1b18; overflow: auto; overscroll-behavior: contain; }
+  .full img { display: block; width: max(100vw, 156dvh); height: auto; }
+  .full button { position: fixed; top: 12px; right: 12px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgb(29 27 24 / .8); color: #fff; font-size: 24px; line-height: 1; }
+  @media (max-width: 860px) {
+    .zoom { display: grid; place-items: end; position: absolute; inset: 0; width: 100%; padding: 8px; border: 0; background: none; color: #fff; cursor: zoom-in; }
+    .zoom svg { box-sizing: content-box; padding: 7px; border-radius: 8px; background: rgb(29 27 24 / .75); }
+  }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <nav><a class="brand" href="#"><img src="img/hat2.webp" alt=""><span class="serif">Livingstone</span></a><div class="links"><a href="demo/" target="_blank">Try the demo</a><a class="pill" href="#">Download</a></div></nav>
+</div></header>
+<div class="wrap">
+
+  <section class="hero split">
+    <div class="copy">
+      <p class="kind">Postgres · SQLite · macOS</p>
+      <h1 class="name">Livingstone</h1>
+      <p class="lede">Database Explorer, I presume?</p>
+      <p class="aside">Written in Rust, rendered on the GPU.</p>
+      <div class="cta">
+      <a class="btn primary" href="#"> Download for Mac</a>
+      <a class="btn" href="demo/" target="_blank">Try it in your browser →</a>
+    </div>
+    <p class="small demo-note">For Apple silicon, macOS 13 or later.<br>The demo is a slightly watered-down version, compiled to WebAssembly.</p>
+    </div>
+    <img class="hat" src="img/hat2.webp" alt="A pith helmet with Rust, Postgres and SQLite patches, on a map with a compass">
+  </section>
+  <div class="look">
+    <div class="shot">
+      <img src="img/customers.webp" width="2560" height="1642" alt="Livingstone showing a customers table, with one customer open beside it">
+      <img class="dark" src="img/customers-dark.webp" width="2560" height="1642" alt="" aria-hidden="true">
+      <button class="zoom" aria-label="Show the screenshot full screen"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9"/></svg></button>
+    </div>
+    <fieldset class="theme">
+      <legend>Screenshot appearance</legend>
+      <label><input type="radio" name="look" value="light" autocomplete="off" checked>Light</label>
+      <label><input type="radio" name="look" value="dark" autocomplete="off">Dark</label>
+    </fieldset>
+  </div>
+  <section class="scope">
+    <h2>An explorer, not a manager</h2>
+    <div class="text">
+    <p>Livingstone is for finding your way around a database. See which tables there are, how they connect and what's in them. Fix a value or run a query, and get back to work.</p>
+    </div>
+  </section>
+  <section class="made">
+    <h2>Human-led development</h2>
+    <p>I decide what gets built and how it should feel. AI writes all the code, in a tight feedback loop. We've repeated the process hundreds of times already.</p>
+  </section>
+  <section class="made">
+    <h2>Free and open source</h2>
+    <div>
+      <p>Livingstone is free to use, at home or at work. It has no accounts and no tracking. If you like it, consider donating.</p>
+      <a class="btn" href="https://github.com/sponsors/eigentaur">Donate</a>
+    </div>
+  </section>
+  <footer><span>Livingstone</span><span>Open source, GPL-3.0</span></footer>
+</div>
+<dialog class="full" aria-label="Screenshot of Livingstone"><img alt="Livingstone showing a customers table, with one customer open beside it"><button aria-label="Close">×</button></dialog>
+<script>
+  const full = document.querySelector('.full');
+  document.querySelector('.zoom').addEventListener('click', async () => {
+    const img = full.querySelector('img');
+    img.src = document.querySelector('[value=dark]').checked ? 'img/customers-dark.webp' : 'img/customers.webp';
+    await img.decode().catch(() => {});
+    full.showModal();
+    full.scrollTo((full.scrollWidth - full.clientWidth) / 2, 0);
+  });
+  full.addEventListener('click', () => full.close());
+  addEventListener('scroll', () => document.querySelector('header').classList.toggle('scrolled', scrollY > 4), { passive: true });</script>
+</body>
+</html>

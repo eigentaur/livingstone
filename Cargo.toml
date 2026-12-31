@@ -1,0 +1,48 @@
+[workspace]
+resolver = "3"
+members = ["crates/core", "crates/pg", "crates/sqlite", "crates/db", "crates/app"]
+
+[workspace.package]
+edition = "2024"
+version = "0.1.0"
+publish = false
+license = "GPL-3.0-only"
+# Where Help › Report a Bug goes.
+repository = "https://github.com/eigentaur/livingstone"
+
+[workspace.dependencies]
+livingstone-core = { path = "crates/core" }
+livingstone-pg = { path = "crates/pg" }
+livingstone-sqlite = { path = "crates/sqlite" }
+futures-channel = "0.3"
+futures-executor = "0.3"
+futures-util = "0.3"
+serde = { version = "1", features = ["derive"] }
+toml = "0.9"
+uuid = { version = "1", features = ["v4", "serde"] }
+tokio = { version = "1", features = ["rt-multi-thread", "net", "time"] }
+tokio-postgres = "0.7.19"
+postgres-native-tls = "0.5"
+native-tls = "0.2"
+rusqlite = { version = "0.44", default-features = false, features = ["bundled", "column_decltype"] }
+keyring = { version = "3", features = ["apple-native"] }
+security-framework = "3"
+sqlformat = "0.5"
+libc = "0.2"
+tempfile = "3"
+
+# The browser build (tools/web.sh): smaller over faster, it is downloaded.
+[profile.web]
+inherits = "release"
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+strip = true
+
+# tools/web.sh --fast: the browser build for trying changes. No whole-program
+# optimisation, so it links in a fraction of the time, for a bigger file.
+[profile.web-fast]
+inherits = "web"
+lto = false
+codegen-units = 16
+incremental = true

@@ -1,0 +1,29 @@
+# The checks of CONTRIBUTING.md that need neither a Postgres server nor a demo database.
+name: Check
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - run: tools/features.py --check
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo test --locked --workspace
+      - run: tools/licenses.py aarch64-apple-darwin "$RUNNER_TEMP/licenses.html" # every library has one
+      - name: The browser build
+        run: |
+          rustup target add wasm32-unknown-unknown
+          rustup component add llvm-tools
+          tools/web.sh --check

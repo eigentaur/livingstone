@@ -1,0 +1,36 @@
+name: Report a bug
+description: Something is broken or doesn't do what you expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Leave out passwords, hostnames and real data from your database.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you saw, and what you expected instead. Screenshots help.
+    validations:
+      required: true
+  - type: dropdown
+    id: database
+    attributes:
+      label: Database
+      options:
+        - Postgres
+        - SQLite on this Mac
+        - SQLite on a server, over SSH
+        - It isn't about a database
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Livingstone version
+      description: Filled in when you come from Help › Report a Bug. Otherwise see Livingstone › About.
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
