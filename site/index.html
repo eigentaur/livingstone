@@ -18,8 +18,8 @@
   nav .links { margin-left: auto; display: flex; align-items: center; gap: 22px; font-size: 15px; font-weight: 500; }
   nav .links a { text-decoration: none; color: var(--muted); transition: color .15s; }
   nav .links a:hover { color: var(--ink); }
-  nav .links a.pill { color: #fff; background: var(--ink); padding: 7px 14px; border-radius: 8px; }
-  nav .links a.pill:hover { color: #fff; background: #000; }
+  /* Not links until there is a release to download. */
+  nav .links .pill { color: var(--muted); background: var(--line); padding: 7px 14px; border-radius: 8px; }
   .hero { text-align: center; padding: 40px 0 40px; }
   .hero img.hat { width: 280px; height: auto; display: block; margin: 0 auto 28px; transform: translateX(4.5%); }
   h1 { font-size: 64px; line-height: 1.05; letter-spacing: -0.025em; margin: 0 0 16px; }
@@ -27,7 +27,7 @@
   .aside { font-size: 17px; font-style: italic; color: var(--muted); margin: 0 auto 44px; }
   .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
   .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 10px; font-weight: 600; font-size: 16px; text-decoration: none; border: 1px solid var(--line); background: var(--card); }
-  .btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .btn.primary { background: var(--line); color: var(--muted); }
   .small { font-size: 13px; color: var(--muted); margin-top: 16px; }
   .shot { margin: 48px auto 96px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 30px 80px rgb(60 40 10 / .14), 0 2px 6px rgb(0 0 0 / .05); }
   .shot img { display: block; width: 100%; }
@@ -124,7 +124,7 @@
 </head>
 <body>
 <header><div class="wrap">
-  <nav><a class="brand" href="#"><img src="img/hat2.webp" alt=""><span class="serif">Livingstone</span></a><div class="links"><a href="demo/" target="_blank">Try the demo</a><a class="pill" href="#">Download</a></div></nav>
+  <nav><a class="brand" href="#"><img src="img/hat2.webp" alt=""><span class="serif">Livingstone</span></a><div class="links"><a href="demo/" target="_blank">Try the demo</a><span class="pill">Coming soon</span></div></nav>
 </div></header>
 <div class="wrap">
 
@@ -135,7 +135,7 @@
       <p class="lede">Database Explorer, I presume?</p>
       <p class="aside">Written in Rust, rendered on the GPU.</p>
       <div class="cta">
-      <a class="btn primary" href="#"> Download for Mac</a>
+      <span class="btn primary">Coming soon for Mac</span>
       <a class="btn" href="demo/" target="_blank">Try it in your browser →</a>
     </div>
     <p class="small demo-note">For Apple silicon, macOS 13 or later.<br>The demo is a slightly watered-down version, compiled to WebAssembly.</p>
