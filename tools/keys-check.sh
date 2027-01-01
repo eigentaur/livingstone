@@ -128,6 +128,8 @@ case_ typing-up            "focus=grid row=2 col=3 edited=1"      "${CELL[@]}" "
 case_ typing-down-typing   "focus=grid row=5 col=3 edited=2"      "${CELL[@]}" "LIVINGSTONE_KEYS=+2500 9 9 down +200 8 8 down"
 case_ typing-page-down     "focus=grid col=3 edited=1"            "${CELL[@]}" "LIVINGSTONE_KEYS=+2500 9 9 pagedown"
 case_ typing-shift-down    "focus=grid row=4 edited=1"            "${CELL[@]}" "LIVINGSTONE_KEYS=+2500 9 9 shift-down"
+# ⇧Return adds a line to the SQL filter and Return runs all of it: two orders are left.
+case_ filter-two-lines     "focus=grid row=1"                     LIVINGSTONE_OPEN=orders "LIVINGSTONE_FILTER_SQL=id > 0" "LIVINGSTONE_KEYS=+2500 shift-enter a n d space i d space < space 3 +300 enter +700 cmd-3 +300 cmd-down"
 case_ grid-top-stops       "focus=grid row=0"                     "${OPEN[@]}" "LIVINGSTONE_KEYS=+2500 up"
 # A run without rows takes the ones from the run before away.
 case_ query-no-rows        "tab=query results=none"               "${QUERY[@]}" "LIVINGSTONE_KEYS=+2500 cmd-t +1800 cmd-a +100 b e g i n +200 cmd-enter +900"

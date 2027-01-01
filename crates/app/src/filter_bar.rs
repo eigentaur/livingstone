@@ -19,6 +19,9 @@ use gpui_kit::component::{Disableable as _, Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
+/// The SQL box grows to this many lines.
+const SQL_LINES: usize = 8;
+
 /// Run this filter.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ApplyFilter {
@@ -237,25 +240,17 @@ impl FilterBar {
             EditorState::new(window, cx)
                 .language("sql")
                 .line_number(false)
+                .folding(false)
+                .indent_guides(false)
                 .placeholder("status = 'paid' AND total > 100")
                 .default_value(initial_where.clone().unwrap_or_default())
         });
         sql.update(cx, |s, _| s.lsp_mut().completion_provider = Some(provider));
-        // One line: Enter (a newline) runs the filter instead.
         let sub = cx.subscribe_in(&sql, window, |this, sql, ev: &InputEvent, window, cx| {
             if let InputEvent::Change = ev {
                 crate::completion::capitalize_typed_keyword(sql, &mut this.sql_len, window, cx);
-                let text = sql.read(cx).value().to_string();
-                if text.contains('\n') {
-                    let one_line = text.replace(['\r', '\n'], "");
-                    this.sql_len = one_line.len();
-                    sql.update(cx, |s, cx| s.set_value(one_line, window, cx));
-                    sql.update(cx, |s, cx| {
-                        let end = s.value().encode_utf16().count() as u32;
-                        s.set_cursor_position(gpui_kit::component::input::Position { line: 0, character: end }, window, cx);
-                    });
-                    this.apply(cx);
-                }
+                // The box may need another line.
+                cx.notify();
             }
         });
         let names = detail.columns().iter().map(|c| (c.name.clone(), c.type_name.clone())).collect();
@@ -553,12 +548,16 @@ impl FilterBar {
     }
 
     /// Enter runs the filter, even with suggestions open. Tab takes the suggestion.
-    fn on_enter(&mut self, _: &gpui_kit::component::input::Enter, _: &mut Window, cx: &mut Context<Self>) {
+    /// ⇧Enter starts a new line.
+    fn on_enter(&mut self, enter: &gpui_kit::component::input::Enter, _: &mut Window, cx: &mut Context<Self>) {
         if std::mem::take(&mut self.accepting) {
             return;
         }
-        cx.stop_propagation();
         self.sql.update(cx, |s, cx| s.dismiss_completion_overlay(cx));
+        if enter.shift {
+            return;
+        }
+        cx.stop_propagation();
         self.apply(cx);
     }
 
@@ -568,6 +567,11 @@ impl FilterBar {
             self.accepting = true;
             window.dispatch_action(Box::new(gpui_kit::component::input::Enter { secondary: false, shift: false }), cx);
         }
+    }
+
+    /// The lines the SQL box shows at once.
+    fn sql_lines(&self, cx: &App) -> usize {
+        self.sql.read(cx).display_map().display_row_count().clamp(1, SQL_LINES)
     }
 
     pub fn apply(&mut self, cx: &mut Context<Self>) {
@@ -736,13 +740,29 @@ impl FilterBar {
 impl Render for FilterBar {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         if self.sql_mode {
+            // As tall as the SQL, long lines wrapped, up to SQL_LINES. Then it scrolls.
+            let lines = self.sql_lines(cx);
+            let line_height = self.sql.read(cx).line_height().unwrap_or(px(20.));
+            let view = cx.entity().downgrade();
             let theme = cx.theme();
             return h_flex()
                 .gap_1()
-                .items_center()
-                .child(div().min_w(px(40.)).flex_none().whitespace_nowrap().text_right().text_sm().text_color(theme.muted_foreground).child("where"))
+                .items_start()
+                .child(div().min_w(px(40.)).h(px(26.)).flex().items_center().justify_end().flex_none().whitespace_nowrap().text_right().text_sm().text_color(theme.muted_foreground).child("where"))
                 .children(crate::ui::hint("⌘F", cx))
-                .child(div().flex_1().capture_action(cx.listener(Self::on_enter)).capture_action(cx.listener(Self::on_tab)).child(Editor::new(&self.sql).small().h(px(26.)).text_sm().gutter_style(GutterStyle::default().with_gap(px(0.)))))
+                .child(div().flex_1().capture_action(cx.listener(Self::on_enter)).capture_action(cx.listener(Self::on_tab)).child(Editor::new(&self.sql).small().h(px(26.) + line_height * (lines - 1) as f32).text_sm().gutter_style(GutterStyle::default().with_gap(px(0.)))))
+                // The editor wraps when it is laid out, after this: draw again if that
+                // gave another number of lines.
+                .child(canvas(
+                    move |_, window, cx| {
+                        if view.upgrade().is_some_and(|v| v.read(cx).sql_lines(cx) != lines) {
+                            window.defer(cx, move |_, cx| {
+                                let _ = view.update(cx, |_, cx| cx.notify());
+                            });
+                        }
+                    },
+                    |_, _, _, _| {},
+                ).w_0())
                 .into_any_element();
         }
         let rows: Vec<AnyElement> = (0..self.rows.len()).map(|ix| self.render_row(ix, window, cx).into_any_element()).collect();

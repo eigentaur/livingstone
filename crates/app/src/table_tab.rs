@@ -4668,7 +4668,8 @@ fn pending_amber() -> (Hsla, Hsla, Hsla) {
 /// "status = paid and total > 5"; `None` when nothing filters. Pure.
 pub fn filter_summary(filters: &[(String, FilterOp)], any: bool, raw: Option<&str>) -> Option<String> {
     if let Some(raw) = raw.map(str::trim).filter(|r| !r.is_empty()) {
-        return Some(raw.to_string());
+        // On one line, for the tab's title.
+        return Some(raw.lines().map(str::trim).filter(|l| !l.is_empty()).collect::<Vec<_>>().join(" "));
     }
     let parts: Vec<String> = filters
         .iter()

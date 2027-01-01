@@ -523,7 +523,8 @@ fn write_where(b: &mut QueryBuilder, dialect: Dialect, q: &BrowseQuery, extra: &
     }
     if let Some(raw) = &q.raw_where {
         and(b);
-        b.push("(").push(raw).push(")");
+        // A comment at the end must not take the bracket with it.
+        b.push("(").push(raw).push(if raw.contains("--") { "\n)" } else { ")" });
     }
     for c in extra {
         let Cond::Keyset(key) = c;
@@ -695,6 +696,13 @@ mod tests {
         assert!(sql.contains("CASE WHEN typeof(\"note\") IN ('text','blob') THEN substr(\"note\", 1, 512) ELSE \"note\" END"));
         assert!(sql.contains("WHERE \"note\" LIKE '%' || ?1 || '%' ESCAPE '\\' AND \"status\" IN (?2, ?3) AND (total > 3 or total < 1)"), "{sql}");
         assert_eq!(plan.query.params[0], Param::Text("50\\%\\_off".into()));
+    }
+
+    #[test]
+    fn a_comment_in_the_sql_filter_leaves_the_bracket() {
+        let query = q().raw_where(Some("total > 3\n-- big ones".into()));
+        let sql = page_plan(Dialect::Sqlite, &query, &PageStart::Offset(0), 10).query.sql;
+        assert!(sql.contains("WHERE (total > 3\n-- big ones\n)"), "{sql}");
     }
 
     #[test]
