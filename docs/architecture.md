@@ -2,11 +2,18 @@
 
 ## Problem
 
-Livingstone browses Postgres and SQLite databases, with a GPUI front end. GPUI has its own executor. `tokio-postgres` needs a tokio runtime, and `rusqlite` blocks. The UI thread must never wait on I/O, and results must reach it as owned `Send` data. Tables can hold millions of rows. Read-only connections must not be writable by any path. Staged edits must commit in one transaction. The database layer must not know about the UI.
+Livingstone browses Postgres and SQLite with a GPUI front end. The constraints:
+
+- GPUI has its own executor. `tokio-postgres` needs a tokio runtime. `rusqlite` blocks.
+- The UI thread never waits on I/O. Results reach it as owned `Send` data.
+- Tables can hold millions of rows.
+- No path may write to a read-only connection.
+- Staged edits commit in one transaction.
+- The database layer knows nothing about the UI.
 
 ## Usage (caller's view)
 
-The app depends on one crate, `db`. Every call returns a `Reply<T>`: a plain `Future` that resolves on any executor, including a GPUI `cx.spawn` and `futures::executor::block_on`.
+The app depends on one crate, `db`. Every call returns a `Reply<T>`, a plain `Future` that resolves on any executor: a GPUI `cx.spawn`, `futures::executor::block_on`, anything.
 
 ```rust
 use db::{connect, PasswordSource, Keychain, BrowseQuery, FilterOp, SortDir, CellInput};
@@ -45,7 +52,7 @@ let out = reply.await?;                                       // per-statement r
 
 ## Shape
 
-**One worker per connection.** `core::worker` runs one OS thread for each open connection. It owns a synchronous `driver::Engine` and all per-connection state: browse anchors and transaction mode. The app holds `Session`, `Console` and `Browse` handles. These can be cloned and are `Send + Sync`. They send private `Command`s over a channel. Nothing async lives in core, so one policy loop serves every driver.
+**One worker per connection.** `core::worker` runs an OS thread per open connection. It owns a synchronous `driver::Engine` and all per-connection state: browse anchors and transaction mode. The app holds `Session`, `Console` and `Browse` handles, cloneable and `Send + Sync`, which send private `Command`s over a channel. Core has nothing async, so one policy loop serves every driver.
 
 **Drivers are thin, synchronous engines.** `pg` blocks its worker thread on a tokio runtime private to the crate. `sqlite` uses rusqlite directly. Engines translate values, catalogs and errors. Core owns every policy:
 
@@ -57,35 +64,35 @@ let out = reply.await?;                                       // per-statement r
 
 **Cancellation.**
 
-- Dropping a `Reply` means "I no longer need this", so the worker skips it if it hasn't started. This keeps fast scrolling cheap.
-- `CancelHandle::cancel()` means "stop now". It interrupts the command only while that command is the one running, checked under the same lock the worker uses to move to the next command.
-- After any interrupt, the worker calls `Engine::settle()` before taking the next command. pg waits for the cancel request and round-trips an empty query, so a late cancel can never hit the next statement.
+- Dropping a `Reply` means "I no longer need this". If it hasn't started, the worker skips it. Fast scrolling stays cheap.
+- `CancelHandle::cancel()` means "stop now". It interrupts the command only while it's the one running, checked under the same lock the worker takes to move to the next command.
+- After any interrupt, the worker calls `Engine::settle()` before the next command. pg waits for the cancel request and round-trips an empty query, so a late cancel never hits the next statement.
 
-**Paging.** `Browse::page(range)` is the whole interface. The order is always total: the user's sort, then the primary key. When the table has a primary key and every order column is non-null and fully projected, the worker continues from the last row it saw (keyset). Otherwise it falls back to OFFSET. Large text, json and bytea values are cut short *on the server* by a projection that core generates and decodes (`browse::PagePlan::fold`), so they never cross the wire. The engine does not know about previews.
+**Paging.** `Browse::page(range)` is the whole interface. The order is always total: the user's sort, then the primary key. If the table has a primary key and every order column is non-null and fully projected, the worker continues from the last row it saw (keyset). Otherwise, OFFSET. Large text, json and bytea values are cut short *on the server*, by a projection core generates and decodes (`browse::PagePlan::fold`). They never cross the wire. The engine knows nothing about previews.
 
 **Invariants encoded in types.**
 
-- A `BrowseQuery` can only be built from an `Arc<TableDetail>`, and its column names are resolved when the query is built.
-- `TableDetail::primary_key` is never an empty list.
-- A `TableEditor` can only be created by `Session::editor`, which checks that the connection is writable, the relation is a table and it has a primary key. An `EditBatch` can only come from an editor and carries its session id.
+- A `BrowseQuery` can only be built from an `Arc<TableDetail>`. Its column names resolve at build time.
+- `TableDetail::primary_key` is never empty.
+- Only `Session::editor` creates a `TableEditor`, after checking that the connection is writable, the relation is a table and it has a primary key. An `EditBatch` only comes from an editor, and carries its session id.
 - `CellInput::{Null, Text, Default}` and `Value::{Null, Text}` keep NULL apart from the empty string.
 
-**Read-only.** It is enforced in three places:
+**Read-only** is enforced in three places:
 
-1. No editor means no batch, so nothing can be committed.
+1. No editor, no batch, nothing to commit.
 2. On pg, every statement on a read-only connection runs inside `BEGIN READ ONLY … ROLLBACK`. That also undoes `set_config(...)` tricks. Transaction-control statements are refused.
-3. The database enforces it itself: pg starts with `default_transaction_read_only=on`, and SQLite opens with `SQLITE_OPEN_READ_ONLY` plus `query_only`.
+3. The database enforces it too: pg starts with `default_transaction_read_only=on`, and SQLite opens with `SQLITE_OPEN_READ_ONLY` plus `query_only`.
 
-**Transaction status** has one source: `Engine::tx_status()`. SQLite reports `is_autocommit()`. pg runs a probe, `now() <> statement_timestamp()`, where an aborted transaction errors with 25P02.
+**Transaction status** has one source: `Engine::tx_status()`. SQLite reports `is_autocommit()`. pg runs a probe, `now() <> statement_timestamp()`, which errors with 25P02 in an aborted transaction.
 
-**Lost connections.** Before a command, the worker asks a connection that has been idle for a while whether it still works, and reconnects if it doesn't. A read that loses its connection is run once more on a new one. A commit or a user's SQL never is, because it may have taken effect.
+**Lost connections.** Before a command, the worker checks a connection that has sat idle for a while, and reconnects if it's dead. A read that loses its connection runs once more on a new one. A commit or a user's SQL never does, because it may have taken effect.
 
-**Getting there.** `db` wraps an engine's `Connector` when the database isn't directly reachable:
+**Getting there.** When the database isn't directly reachable, `db` wraps an engine's `Connector`:
 
-- `tunnel` runs `ssh` or `kubectl port-forward` first and points the Postgres engine at it. A tunnel that died is started again at the next connection.
-- `remote` and `live` run the server's own `sqlite3` over SSH, one process for each connection, all over one login. They are an `Engine` like the others, so paging, edits and guards are the same.
+- `tunnel` starts `ssh` or `kubectl port-forward` first and points the Postgres engine at it. A dead tunnel restarts at the next connection.
+- `remote` and `live` run the server's own `sqlite3` over SSH, one process per connection, all over one login. They're an `Engine` like the others, so paging, edits and guards are the same.
 
-**The browser build** has only the SQLite engine, on a database in memory.
+**The browser build** has only the SQLite engine, on an in-memory database.
 
 **Crates.**
 
@@ -97,29 +104,29 @@ let out = reply.await?;                                       // per-statement r
 | `db` | picks the driver from `Target`, tunnels, SQLite over SSH, the Keychain | core, pg, sqlite |
 | `app` | GPUI | db |
 
-`core::driver` is public so the driver crates can implement it. The `db` facade does not re-export it, and the app depends only on `db`.
+`core::driver` is public so the driver crates can implement it. The `db` facade doesn't re-export it, and the app depends only on `db`.
 
 ## Tradeoffs accepted
 
-- We accept one OS thread per open connection in exchange for zero shared mutable state and a synchronous policy loop.
-- We accept that commands on one connection run in order, so a slow page delays a catalog refresh, in exchange for real connection semantics. SQL tabs have their own connections.
-- We accept two extra round trips per statement on read-only pg connections (`BEGIN READ ONLY`/`ROLLBACK`) in exchange for a read-only guarantee that SQL cannot get around.
-- We accept a `tx_status` probe after each console statement on pg in exchange for one exact source of transaction state.
-- We accept capping editor results (`max_rows`), draining and discarding the rest, instead of server-side cursors.
-- We accept OFFSET for scrollbar jumps and for nullable sort columns in exchange for simple, correct keyset conditions.
+- **One OS thread per open connection.** In return: no shared mutable state, and a synchronous policy loop.
+- **Commands on one connection run in order**, so a slow page delays a catalog refresh. In return: real connection semantics. SQL tabs get their own connections.
+- **Two extra round trips per statement** on read-only pg connections (`BEGIN READ ONLY`/`ROLLBACK`). In return: a read-only guarantee SQL can't get around.
+- **A `tx_status` probe after each console statement on pg.** In return: one exact source of transaction state.
+- **Capped editor results** (`max_rows`), with the rest drained and discarded, instead of server-side cursors.
+- **OFFSET for scrollbar jumps and nullable sort columns.** In return: simple, correct keyset conditions.
 
 ## Alternatives considered
 
-- **Cancelling whenever a `Reply` is dropped.** Fast scrolling would become a storm of server cancels.
-- **Tracking transactions by classifying statements.** The engine is asked instead, so there is nothing to get out of step.
-- **Async driver traits called directly from GPUI tasks.** This makes drivers async, and policy has to be async-tested. Stateless paging can't continue from a known row, so deep pages stay slow.
-- **Each driver owning its own worker loop.** This is more natural for pg, but the read-only guard, edit commit and paging policy would be written twice and drift apart.
+- **Cancel whenever a `Reply` is dropped.** Fast scrolling would become a storm of server cancels.
+- **Track transactions by classifying statements.** Asking the engine leaves nothing to drift out of step.
+- **Async driver traits called straight from GPUI tasks.** Drivers go async, and policy needs async tests. Stateless paging can't continue from a known row, so deep pages stay slow.
+- **Each driver owns its worker loop.** More natural for pg, but the read-only guard, edit commit and paging policy would be written twice and drift apart.
 - **Typestate sessions (`Session<ReadOnly>`).** Read-only is a runtime config choice, so the app would carry an enum of two session types everywhere. The editor capability already gives the compile-time guarantee where it matters.
 
 ## Tests
 
-- `cargo test -p livingstone-core` tests the policy without a database: the worker runs against a fake engine.
+- `cargo test -p livingstone-core` tests the policy without a database. The worker runs against a fake engine.
 - `cargo test -p livingstone-db` runs the same tests end to end on SQLite, and on Postgres when `LIVINGSTONE_TEST_PG=host:port:user` is set. See [CONTRIBUTING.md](../CONTRIBUTING.md#checks).
-- `cargo run -p livingstone-db --example walkthrough` is the caller's view above, on a temporary SQLite file.
+- `cargo run -p livingstone-db --example walkthrough` runs the caller's view above on a temporary SQLite file.
 
-One thing that is easy to get wrong: Postgres binds an unqualified `ORDER BY` name to an output column, so a projected `"total"::text` sorts as text. `browse::order_cols` always names the table.
+Easy to get wrong: Postgres binds an unqualified `ORDER BY` name to an output column, so a projected `"total"::text` sorts as text. `browse::order_cols` always names the table.
