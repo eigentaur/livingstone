@@ -2,7 +2,7 @@
 
 <h1 align="center">Livingstone</h1>
 
-<p align="center"><b><i>Database Explorer, I presume?</i></b><br>Postgres and SQLite on the Mac. Written in Rust, rendered on the GPU.</p>
+<p align="center">Postgres and SQLite explorer for the Mac. Written in Rust, rendered on the GPU.</p>
 
 <p align="center"><a href="../../releases">Download</a> · <a href="#build">Build</a> · <a href="#contribute">Contribute</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
