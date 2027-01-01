@@ -56,15 +56,9 @@
   .features h3 .new { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--blue); background: rgb(47 111 228 / .1); padding: 2px 7px; border-radius: 999px; vertical-align: 3px; margin-left: 6px; }
   .features code { font: 0.9em ui-monospace, "SF Mono", Menlo, monospace; }
   .more { text-align: center; padding-bottom: 96px; margin: 0; }
-  .scope + .features { padding: 16px 0 48px; }
   .more a { color: var(--blue); text-decoration: none; font-weight: 600; }
   @media (max-width: 860px) { .features { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 560px) { .features { grid-template-columns: 1fr; } h1 { font-size: 44px; } }
-  .scope h2 { font-size: 40px; letter-spacing: -0.03em; line-height: 1.1; margin: 0 0 16px; }
-  .scope p { color: var(--muted); font-size: 19px; margin: 0 0 14px; }
-  .scope { display: grid; grid-template-columns: 1fr 1.1fr; gap: 56px; align-items: start; padding: 24px 0 80px; }
-  .scope h2 { margin: 0; }
-  @media (max-width: 860px) { .scope { grid-template-columns: 1fr; gap: 28px; } }
 
   .serif { font-family: ui-serif, "New York", Charter, Georgia, serif; font-weight: 600; font-size: 21px; letter-spacing: -0.01em; }
   .hero.split { display: grid; grid-template-columns: 1.15fr .85fr; align-items: center; gap: 24px; text-align: left; padding: 72px 0 24px; }
@@ -89,7 +83,6 @@
   @media (max-width: 860px) {
     .hero.split { grid-template-columns: minmax(0, 1fr); padding-top: 32px; }
     .hero.split img.hat { order: -1; justify-self: start; width: 220px; margin: 0; transform: none; }
-    .scope { grid-template-columns: minmax(0, 1fr); }
     .split h1.name { font-size: clamp(52px, 17vw, 104px); }
     .split .lede { font-size: clamp(23px, 6.6vw, 30px); }
   }
@@ -102,13 +95,22 @@
   .demo-note { max-width: 640px; line-height: 1.45; }
   footer { padding: 28px 0 40px; color: var(--muted); font-size: 14px; display: flex; justify-content: space-between; }
   .look { margin-bottom: 64px; }
-  .scope { padding: 0 0 56px; gap: 28px 56px; }
-  .made { display: grid; grid-template-columns: 1fr 1.1fr; gap: 16px 56px; align-items: start; padding: 8px 0 64px; }
-  .made h2 { font-size: 40px; letter-spacing: -0.03em; line-height: 1.1; margin: 0; text-wrap: balance; }
-  .made p { color: var(--muted); font-size: 19px; margin: 0; }
-  .made .btn { margin-top: 32px; }
+  .lead h2, .three h2 { font-family: ui-serif, "New York", Charter, Georgia, serif; font-weight: 600; letter-spacing: -0.015em; line-height: 1.15; }
+  .lead { max-width: 720px; margin: 0 auto; padding: 32px 0 72px; text-align: center; }
+  .lead h2 { font-size: 44px; margin: 0 0 18px; text-wrap: balance; }
+  .lead p { color: var(--muted); font-size: 20px; line-height: 1.55; margin: 0; text-wrap: balance; }
+  .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; padding: 40px 0 88px; border-top: 1px solid var(--line); }
+  .three h2 { font-size: 21px; margin: 0 0 8px; }
+  .three p { color: var(--muted); font-size: 16px; line-height: 1.55; margin: 0; text-wrap: pretty; }
+  .three a { color: var(--ink); text-decoration-color: var(--muted); text-underline-offset: 3px; }
+  .three a:hover { text-decoration-color: currentColor; }
   footer { border-top: 1px solid var(--line); }
-  @media (max-width: 860px) { .made { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 860px) {
+    .lead { padding: 8px 0 56px; }
+    .lead h2 { font-size: 34px; }
+    .lead p { font-size: 18px; }
+    .three { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-bottom: 64px; }
+  }
   /* On a small screen a tap on the screenshot shows it as tall as the screen, to swipe through. */
   .zoom { display: none; }
   .full { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #1d1b18; overflow: auto; overscroll-behavior: contain; }
@@ -152,41 +154,24 @@
       <label><input type="radio" name="look" value="dark" autocomplete="off">Dark</label>
     </fieldset>
   </div>
-  <section class="scope">
+  <section class="lead">
     <h2>An explorer, not a manager</h2>
-    <div class="text">
-    <p>Most database tools grow into admin consoles. Livingstone stays an explorer. It never freezes, and it treats your data like it matters.</p>
-    </div>
+    <p>Livingstone is for finding your way around a database. See which tables there are, how they connect and what's in them. Fix a value or run a query, and get back to work.</p>
   </section>
-<!-- features:start -->
-    <div class="features">
-      <div><h3>The millionth row, instantly</h3><p>Pages load by key, not OFFSET, so the millionth row comes as fast as the first. Filter, sort, hide and pin columns.</p></div>
-      <div><h3>Edits that can&#x27;t half-happen</h3><p>Change cells, add and delete rows. Nothing is written until ⌘S. Then it all commits in one transaction, or none of it does. If someone else changed the same cells, you see both values and choose.</p></div>
-      <div><h3>Read-only that holds</h3><p>Mark a connection read-only and the database itself refuses writes.</p></div>
-      <div><h3>Queries that block nothing</h3><p>Each tab has its own connection. Run a slow query and keep browsing. SQL is formatted as it runs. ⌘Z undoes that.</p></div>
-      <div><h3>SQLite on a server <span class="new">New</span></h3><p>Open a SQLite file on any server you reach with SSH. Rows arrive as you scroll, straight from the real database. Nothing is copied. The server needs <code>sqlite3</code>.</p></div>
-      <div><h3>Tunnels that recover</h3><p>Reach a database through SSH, with your own SSH config, or inside a Kubernetes cluster. Drop the connection and your next action reconnects. Unsaved edits survive.</p></div>
-    </div>
-<!-- features:end -->
-  <p class="more"><a href="https://github.com/eigentaur/livingstone/blob/main/FEATURES.md">All the features →</a></p>
-  <section class="made">
-    <h2>Bring your own agent</h2>
-    <div>
-      <p>Claude Code, Codex, Copilot and any other MCP agent can read your open database. They can't write. SQL that changes data waits in a query tab for you to run.</p>
-      <a class="btn" href="https://github.com/eigentaur/livingstone/blob/main/docs/agents.md">Set up your agent</a>
-    </div>
-  </section>
-  <section class="made">
-    <h2>Human-driven development</h2>
-    <p>AI writes all the code, in a tight loop with me. I say what gets built, judge every result and send it back until it feels right.</p>
-  </section>
-  <section class="made">
-    <h2>Free and open source</h2>
-    <div>
-      <p>Free at home or at work. No accounts. No tracking. If you like it, consider donating.</p>
-      <a class="btn" href="https://github.com/sponsors/eigentaur">Donate</a>
-    </div>
-  </section>
+  <div class="three">
+    <section>
+      <h2>Bring your own agent</h2>
+      <p>Claude Code, Codex, Copilot and any other MCP agent can read your open database. They can't write. SQL that changes data waits in a query tab for you to run. <a href="https://github.com/eigentaur/livingstone/blob/main/docs/agents.md">Set up your agent</a>.</p>
+    </section>
+    <section>
+      <h2>Human-driven development</h2>
+      <p>AI writes all the code, in a tight loop with me. I say what gets built, judge every result and send it back until it feels right.</p>
+    </section>
+    <section>
+      <h2>Free and open source</h2>
+      <p>Free at home or at work. No accounts. No tracking. If you like it, consider <a href="https://github.com/sponsors/eigentaur">donating</a>.</p>
+    </section>
+  </div>
   <footer><span>Livingstone</span><span>Open source, GPL-3.0</span></footer>
 </div>
 <dialog class="full" aria-label="Screenshot of Livingstone"><img alt="Livingstone showing a customers table, with one customer open beside it"><button aria-label="Close">×</button></dialog>

@@ -11,7 +11,7 @@
   <img src="site/img/customers.webp" alt="Livingstone showing a customers table, with one customer open beside it">
 </picture>
 
-Most database tools grow into admin consoles. Livingstone stays an explorer. It never freezes, and it treats your data like it matters.
+Livingstone is for finding your way around a database. See which tables there are, how they connect and what's in them. Fix a value or run a query, and get back to work.
 
 <!-- features:start -->
 - **The millionth row, instantly.** Pages load by key, not OFFSET, so the millionth row comes as fast as the first. Filter, sort, hide and pin columns.
