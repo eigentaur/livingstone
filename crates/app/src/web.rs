@@ -79,7 +79,6 @@ pub fn open_demo(cx: &mut App) {
         name: "Shop".into(),
         read_only: false,
         last_used: None,
-        agents: false,
         target: Target::Sqlite(SqliteTarget { path: DEMO_FILE.into(), server: None }),
     };
     let connecting = db::connect(&profile, PasswordSource::None);

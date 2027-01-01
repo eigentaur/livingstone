@@ -7,7 +7,7 @@ use gpui_kit::component::ActiveTheme as _;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::tab::{Tab, TabBar};
-use gpui_kit::component::{Icon, ResizableState, Selectable as _, Sizable as _, h_flex, h_resizable, resizable_panel, v_flex, v_resizable};
+use gpui_kit::component::{Icon, ResizableState, Sizable as _, h_flex, h_resizable, resizable_panel, v_flex, v_resizable};
 use gpui_kit::*;
 #[allow(unused_imports)]
 use gpui_kit::component::Disableable as _;
@@ -1506,27 +1506,6 @@ impl Workspace {
         self.show_tab(active, window, cx);
     }
 
-    /// The robot button: agents may use this connection while it's open, or not. Kept
-    /// with the saved connection.
-    fn toggle_agents(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.profile.agents = !self.profile.agents;
-        let store = crate::connections::config_store();
-        let id = self.profile.id;
-        let on = self.profile.agents;
-        let saved = store.load().and_then(|mut config| {
-            if let Some(p) = config.connections.iter_mut().find(|p| p.id == id) {
-                p.agents = on;
-            }
-            store.save(&config)
-        });
-        match saved {
-            Err(e) => ui::notify_error(&e, window, cx),
-            Ok(()) if on => ui::notify_ok(format!("Agents can use “{}” while it's open", self.profile.name), window, cx),
-            Ok(()) => ui::notify_ok(format!("Agents can no longer use “{}”", self.profile.name), window, cx),
-        }
-        cx.notify();
-    }
-
     fn toggle_sidebar(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.sidebar_visible = !self.sidebar_visible;
         // Hiding the sidebar while it has the keyboard: hand it to the open tab
@@ -1586,18 +1565,6 @@ impl Workspace {
                     .on_click(cx.listener(|this, _, window, cx| this.disconnect(window, cx))),
             )
             .child(div().flex_1())
-            .when(!crate::WEB, |h| {
-                let on = self.profile.agents;
-                h.child(
-                    Button::new("agents")
-                        .small()
-                        .ghost()
-                        .selected(on)
-                        .icon(Icon::empty().path(if on { "icons/bot.svg" } else { "icons/bot-off.svg" }))
-                        .tooltip(if on { "Agents can use this connection. Click to stop them" } else { "Let agents use this connection (livingstone mcp)" })
-                        .on_click(cx.listener(|this, _, window, cx| this.toggle_agents(window, cx))),
-                )
-            })
             .children(web_buttons(cx))
             .child(ui::appearance_button(cx))
             // Over the record, as the sidebar's button is over the sidebar.
@@ -2323,7 +2290,6 @@ impl Workspace {
             "engine": engine,
             "server": self.session.info().server.version,
             "read_only": self.profile.read_only,
-            "agents_allowed": self.profile.agents,
             "in_front": in_front,
         })
     }

@@ -33,10 +33,6 @@ pub struct ConnectionProfile {
     /// recently used first.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub last_used: Option<u64>,
-    /// Agents (MCP clients, through `livingstone mcp`) may use this connection while it is
-    /// open. Off until the user turns it on in the connection's window.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub agents: bool,
     pub target: Target,
 }
 
@@ -244,7 +240,6 @@ mod tests {
             name: "shop".into(),
             read_only: true,
             last_used: Some(5),
-            agents: true,
             target: Target::Postgres(PgTarget {
                 host: "localhost".into(),
                 port: 5432,
@@ -260,7 +255,6 @@ mod tests {
             name: "app".into(),
             read_only: false,
             last_used: None,
-            agents: false,
             target: Target::Sqlite(SqliteTarget { path: "/tmp/app.sqlite".into(), server: None }),
         });
         c

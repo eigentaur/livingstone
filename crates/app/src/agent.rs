@@ -1,8 +1,7 @@
 //! Agents, through MCP. `livingstone mcp` is the MCP server an agent app starts (stdio,
 //! one JSON-RPC message per line). It answers the protocol itself and passes each tool
 //! call to the running Livingstone over a socket beside the config file, which only this
-//! user can open. Livingstone answers from its open connection windows, and only from those
-//! whose agent access the user turned on (the robot button in the window's header).
+//! user can open. Livingstone answers from its open connection windows.
 //!
 //! What an agent can do is what the user could: look (context, tables, read-only
 //! queries) and put things on screen (a table with a filter, a query in a tab, a saved
@@ -27,12 +26,12 @@ pub fn socket_path() -> PathBuf {
     store.path().parent().map(|p| p.to_path_buf()).unwrap_or_default().join("agent.sock")
 }
 
-const INSTRUCTIONS: &str = "Livingstone is a database GUI on the user's Mac. These tools use the database connections the user has open in Livingstone and has allowed agents to use. Start with get_context to see what the user is looking at. Queries you run are read-only; to change data, put the SQL in a query tab with open_query for the user to review and run.";
+const INSTRUCTIONS: &str = "Livingstone is a database GUI on the user's Mac. These tools use the database connections the user has open in Livingstone. Start with get_context to see what the user is looking at. Queries you run are read-only; to change data, put the SQL in a query tab with open_query for the user to review and run.";
 
 fn tools() -> Json {
     let connection = json!({ "type": "string", "description": "Connection name, as list_connections shows it. Leave out to use the window in front." });
     json!([
-        { "name": "list_connections", "description": "Database connections open in Livingstone, and whether agents may use them.",
+        { "name": "list_connections", "description": "Database connections open in Livingstone.",
           "inputSchema": { "type": "object", "properties": {} } },
         { "name": "get_context", "description": "What the user is looking at: the connection, the open tab (a table with its filter and selected row, or a query with its SQL and last error), and the other tabs.",
           "inputSchema": { "type": "object", "properties": { "connection": connection } } },
@@ -193,7 +192,7 @@ fn serve(stream: UnixStream, tx: mpsc_async::UnboundedSender<Call>) {
 struct Registry(Vec<(AnyWindowHandle, WeakEntity<Workspace>)>);
 impl Global for Registry {}
 
-/// A connection window opened: agents may find it (if its access is on).
+/// A connection window opened: agents may find it.
 pub fn register(window: AnyWindowHandle, workspace: WeakEntity<Workspace>, cx: &mut App) {
     cx.default_global::<Registry>().0.push((window, workspace));
 }
@@ -210,25 +209,16 @@ fn pick(args: &Json, cx: &mut App) -> Result<(AnyWindowHandle, Entity<Workspace>
     if open.is_empty() {
         return Err("No database is open in Livingstone. Ask the user to connect to one.".into());
     }
-    let allowed: Vec<_> = open.iter().filter(|(_, w)| w.read(cx).profile().agents).cloned().collect();
-    let off = |names: Vec<String>| {
-        format!("Agents can't use {} yet. Ask the user to turn on agent access with the robot button in the window's header.", names.join(", "))
-    };
     if let Some(name) = args.get("connection").and_then(Json::as_str) {
         let found = open.iter().find(|(_, w)| w.read(cx).profile().name.eq_ignore_ascii_case(name)).cloned();
-        return match found {
-            Some((h, w)) if w.read(cx).profile().agents => Ok((h, w)),
-            Some((_, w)) => Err(off(vec![w.read(cx).profile().name.clone()])),
-            None => Err(format!("No open connection is called “{name}”. Use list_connections.")),
-        };
+        return found.ok_or_else(|| format!("No open connection is called “{name}”. Use list_connections."));
     }
     let front = cx.active_window();
-    if let Some(hit) = allowed.iter().find(|(h, _)| Some(*h) == front) {
+    if let Some(hit) = open.iter().find(|(h, _)| Some(*h) == front) {
         return Ok(hit.clone());
     }
-    match allowed.as_slice() {
+    match open.as_slice() {
         [one] => Ok(one.clone()),
-        [] => Err(off(open.iter().map(|(_, w)| w.read(cx).profile().name.clone()).collect())),
         _ => Err("Several connections are open: say which with `connection` (see list_connections).".into()),
     }
 }

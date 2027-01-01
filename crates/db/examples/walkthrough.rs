@@ -21,7 +21,6 @@ fn main() -> Result<()> {
         name: "demo".into(),
         read_only: false,
         last_used: None,
-        agents: false,
         target: Target::Sqlite(SqliteTarget { path, server: None }),
     };
     config.upsert_connection(profile.clone());

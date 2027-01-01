@@ -57,6 +57,10 @@ gemini mcp add -s user livingstone /Applications/Livingstone.app/Contents/MacOS/
 | `open_table`, `open_query` | Opens a filtered table or a query tab for you |
 | `save_query` | Adds a query to your saved ones |
 
+## What it sees
+
+Every database open in Livingstone. What it reads goes to its AI model. Close a connection to keep agents out.
+
 ## What it can't
 
 Write. `run_query` has its own read-only connection, and the database refuses anything that writes. SQL that changes data lands in a query tab for you to check and run.

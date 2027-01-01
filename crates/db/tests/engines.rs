@@ -129,7 +129,7 @@ fn pg_env(read_only: bool) -> Option<Env> {
 }
 
 fn profile(name: &str, read_only: bool, target: Target) -> ConnectionProfile {
-    ConnectionProfile { id: ConnectionId::new(), name: name.into(), read_only, last_used: None, agents: false, target }
+    ConnectionProfile { id: ConnectionId::new(), name: name.into(), read_only, last_used: None, target }
 }
 
 fn run_ok(s: &Session, sql: &str) -> ScriptOutput {

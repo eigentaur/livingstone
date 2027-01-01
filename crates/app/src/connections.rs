@@ -489,7 +489,6 @@ impl ConnectionsView {
             name: Some(self.get(&self.name, cx)).filter(|s| !s.is_empty()).unwrap_or(default_name),
             read_only: self.read_only,
             last_used: self.selected.and_then(|id| self.config.connection(id)).and_then(|c| c.last_used),
-            agents: self.selected.and_then(|id| self.config.connection(id)).is_some_and(|c| c.agents),
             target,
         })
     }
@@ -761,7 +760,7 @@ impl ConnectionsView {
             return;
         }
         let name = path.file_name().map(|f| f.to_string_lossy().into_owned()).unwrap_or_else(|| "SQLite".into());
-        let profile = ConnectionProfile { id: ConnectionId::new(), name, read_only: false, last_used: None, agents: false, target: Target::Sqlite(SqliteTarget { path, server: None }) };
+        let profile = ConnectionProfile { id: ConnectionId::new(), name, read_only: false, last_used: None, target: Target::Sqlite(SqliteTarget { path, server: None }) };
         let id = profile.id;
         self.order.insert(0, id);
         self.config.upsert_connection(profile);

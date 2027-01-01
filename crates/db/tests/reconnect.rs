@@ -29,7 +29,7 @@ fn target(reach: Option<Reach>) -> Option<PgTarget> {
 }
 
 fn open(target: PgTarget) -> Result<Session> {
-    let profile = ConnectionProfile { id: ConnectionId::new(), name: "t".into(), read_only: false, last_used: None, agents: false, target: Target::Postgres(target) };
+    let profile = ConnectionProfile { id: ConnectionId::new(), name: "t".into(), read_only: false, last_used: None, target: Target::Postgres(target) };
     block_on(connect(&profile, PasswordSource::None))
 }
 

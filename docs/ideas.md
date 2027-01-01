@@ -12,6 +12,10 @@ Each is a new engine behind `core::driver` (see [architecture.md](architecture.m
 
 Not MongoDB or Redis: no tables, no SQL.
 
+## Settings
+
+- A switch to keep agents out of a connection. Today they can read every open database.
+
 ## Connections
 
 - Kubernetes: menus of a context's namespaces and services. One port-forward per connection, so a broken one takes down only its own tab.

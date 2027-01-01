@@ -155,3 +155,26 @@ impl AssetSource for Assets {
         Ok(all)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::Assets;
+    use gpui_kit::AssetSource;
+
+    /// A missing icon draws nothing and says nothing.
+    #[test]
+    fn every_icon_the_app_names_is_there() {
+        let mut missing = Vec::new();
+        for file in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/src")).unwrap().flatten() {
+            let text = std::fs::read_to_string(file.path()).unwrap_or_default();
+            for path in text.split('"').filter(|s| s.starts_with("icons/") && s.ends_with(".svg")) {
+                // The browser demo's own buttons: crates/app/build.rs builds those icons in.
+                let web_only = path.starts_with("icons/keyboard");
+                if !web_only && !matches!(Assets.load(path), Ok(Some(_))) {
+                    missing.push(path.to_string());
+                }
+            }
+        }
+        assert!(missing.is_empty(), "no such icon: {missing:?}");
+    }
+}

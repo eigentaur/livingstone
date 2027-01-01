@@ -15,6 +15,6 @@ later.
 - See a table's columns, keys, indexes, checks and triggers, and the SQL to recreate it.
 - Connect through SSH or to a Kubernetes service or pod. A SQLite file on a server opens over SSH, without a copy.
 - Mark a connection read-only, and the database itself refuses writes.
-- Let Claude and other MCP agents read the open database, one connection at a time. This is off until you turn it on.
+- Let Claude and other MCP agents read your open databases.
 - Export to CSV or JSON.
 - Passwords are in the Keychain. There are no accounts and no tracking.

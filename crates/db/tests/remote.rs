@@ -17,7 +17,7 @@ fn profile(path: &Path) -> ConnectionProfile {
 
 fn writable(path: &Path, writes: bool) -> ConnectionProfile {
     let target = Target::Sqlite(SqliteTarget { path: path.into(), server: Some("mini".into()) });
-    ConnectionProfile { id: ConnectionId::new(), name: "bills".into(), read_only: !writes, last_used: None, agents: false, target }
+    ConnectionProfile { id: ConnectionId::new(), name: "bills".into(), read_only: !writes, last_used: None, target }
 }
 
 /// The first value of the last statement's result.
