@@ -923,7 +923,7 @@ impl ConnectionsView {
                             .small()
                             .ghost()
                             .icon(Icon::empty().path("icons/star.svg"))
-                            .tooltip("Star Livingstone on GitHub")
+                            .tooltip("Star on GitHub")
                             .on_click(|_, _, cx| crate::feedback::star(cx)),
                     )
                     .child(
@@ -1177,14 +1177,14 @@ impl ConnectionsView {
                                 .small()
                                 .outline()
                                 .label("Cancel")
-                                .tooltip_with_action("Stop connecting", &CancelQuery, None)
+                                .tooltip_with_action("Cancel", &CancelQuery, None)
                                 .on_click(cx.listener(|this, _, _, cx| this.cancel_attempt(cx)))
                         } else {
                             Button::new("test")
                                 .small()
                                 .outline()
                                 .label("Test")
-                                .tooltip_with_action("Test Connection", &TestConnection, Some("Connections"))
+                                .tooltip_with_action("Test", &TestConnection, Some("Connections"))
                                 .on_click(cx.listener(|this, _, _, cx| this.test(cx)))
                         })
                         .child(Button::new("connect").small().primary().label("Connect").disabled(self.busy).on_click(cx.listener(|this, _, window, cx| this.connect(window, cx)))),
@@ -1243,26 +1243,16 @@ fn subtitle(target: &Target) -> String {
     }
 }
 
-/// An ⓘ that says how SQLite on a server works.
+/// An ⓘ with what to know about SQLite on a server.
 fn server_help() -> impl IntoElement {
-    let parts: [(&str, &[&str]); 3] = [
-        (
-            "How it works",
-            &[
-                "You work in the real database, through sqlite3 on the server. Rows come as you scroll, and nothing is copied to your Mac.",
-                "If someone else changed the same cells, ⌘S asks first.",
-            ],
-        ),
-        ("Tips", &["Paste server:/path/to.db to fill in both fields.", "An open transaction keeps other programs from writing."]),
-        ("Limits", &["The server needs sqlite3, from 2020 or later."]),
+    const LINES: [&str; 4] = [
+        "You work in the real database. Nothing is copied to your Mac.",
+        "Paste server:/path/to.db to fill in both fields.",
+        "An open transaction keeps other programs from writing.",
+        "The server needs sqlite3, from 2020 or later.",
     ];
     div().id("server-help").p_1().child(Icon::empty().path("icons/info.svg").size_3p5().opacity(0.6)).tooltip(move |window, cx| {
-        gpui_kit::component::tooltip::Tooltip::element(move |_, _| {
-            v_flex().w(px(300.)).py_1().gap_2().text_xs().children(parts.iter().map(|(title, lines)| {
-                v_flex().gap_0p5().child(div().font_weight(FontWeight::SEMIBOLD).child(*title)).children(lines.iter().map(|l| div().whitespace_normal().opacity(0.75).child(*l)))
-            }))
-        })
-        .build(window, cx)
+        gpui_kit::component::tooltip::Tooltip::element(move |_, _| v_flex().w(px(260.)).py_1().gap_1p5().text_xs().children(LINES.iter().map(|l| div().whitespace_normal().child(*l)))).build(window, cx)
     })
 }
 

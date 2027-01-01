@@ -1561,7 +1561,7 @@ impl Workspace {
                     .xsmall()
                     .ghost()
                     .icon(Icon::empty().path(crate::assets::EJECT_ICON))
-                    .tooltip_with_action(if crate::WEB { "Close the demo" } else { "Disconnect" }, &Disconnect, None)
+                    .tooltip_with_action(if crate::WEB { "Close" } else { "Disconnect" }, &Disconnect, None)
                     .on_click(cx.listener(|this, _, window, cx| this.disconnect(window, cx))),
             )
             .child(div().flex_1())
@@ -1574,7 +1574,7 @@ impl Workspace {
                     .ghost()
                     .disabled(record.is_none())
                     .icon(if record == Some(true) { Icon::empty().path(crate::assets::PANEL_RIGHT_OPEN_ICON) } else { Icon::new(gpui_kit::assets::IconName::PanelRight) })
-                    .tooltip_with_action(if record == Some(true) { "Hide the record" } else { "Show the record" }, &crate::ToggleRecord, None)
+                    .tooltip_with_action(if record == Some(true) { "Hide record" } else { "Show record" }, &crate::ToggleRecord, None)
                     .on_click(cx.listener(|this, _, window, cx| {
                         let json = match this.tabs.get(this.active) {
                             Some(TabItem::Table(t)) => t.read(cx).record_json(),

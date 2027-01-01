@@ -3163,7 +3163,6 @@ impl TableTab {
                         .gap_1()
                         .child(
                             ui::toggle(Button::new("sql").small().label("SQL"), self.filter.as_ref().is_some_and(|f| f.read(cx).is_sql()))
-                                .tooltip("Write the filter as SQL")
                                 .on_click(cx.listener(|this, _, window, cx| {
                                     if let Some(f) = &this.filter {
                                         f.update(cx, |f, cx| f.toggle_sql(window, cx));
@@ -3176,7 +3175,6 @@ impl TableTab {
                                 .ghost()
                                 .label("Clear")
                                 .disabled(!has_filter)
-                                .tooltip("Remove the filter")
                                 .on_click(cx.listener(|this, _, window, cx| this.clear_filter(window, cx))),
                         ),
                 )
@@ -3212,8 +3210,8 @@ impl TableTab {
     }
 
     /// Reload and Export, for the bottom bar.
-    fn reload_button(&self, tip: &'static str, cx: &mut Context<Self>) -> Button {
-        Button::new("reload").small().ghost().label("Reload").tooltip_with_action(tip, &crate::Reload, None).on_click(cx.listener(|this, _, window, cx| this.reload(window, cx)))
+    fn reload_button(&self, cx: &mut Context<Self>) -> Button {
+        Button::new("reload").small().ghost().label("Reload").tooltip_with_action("Reload", &crate::Reload, None).on_click(cx.listener(|this, _, window, cx| this.reload(window, cx)))
     }
 
     fn render_table_actions(&self, cx: &mut Context<Self>) -> impl IntoElement {
@@ -3222,10 +3220,9 @@ impl TableTab {
         h_flex()
             .flex_none()
             .gap_1p5()
-            .child(self.reload_button("Reload rows", cx))
+            .child(self.reload_button(cx))
             .child(crate::save_export::button(
                 "export",
-                if picked > 0 { "Save the picked rows (shown columns) to a file" } else { "Save the rows that match the filter (shown columns) to a file" },
                 picked,
                 false,
                 self.export_scope(cx),
@@ -3553,7 +3550,7 @@ impl TableTab {
                                                 Some(m) => format!("edited in {} {}", m.edited, if m.edited == 1 { "row" } else { "rows" }),
                                                 None => "edited".into(),
                                             }))).child(
-                                                Button::new(("revert", ix)).xsmall().ghost().label("↺").tooltip("Revert this field").on_click(
+                                                Button::new(("revert", ix)).xsmall().ghost().label("↺").tooltip("Revert").on_click(
                                                     cx.listener(move |this, _, window, cx| this.revert_field(ix, window, cx)),
                                                 ),
                                             )
@@ -3579,7 +3576,7 @@ impl TableTab {
                                                 ))
                                             })
                                             .children(field_links.get(ix).cloned().flatten().map(|link| {
-                                                let tip = format!("Open {} where {}", link.table.name, link.where_sql);
+                                                let tip = format!("Open {}", link.table.name);
                                                 Button::new(("fk", ix)).xsmall().ghost().icon(Icon::empty().path(crate::assets::LINK_ICON)).tooltip(tip).on_click(
                                                     cx.listener(move |_, _, _, cx| cx.emit(FollowLink(link.clone()))),
                                                 )
@@ -3666,7 +3663,7 @@ impl TableTab {
                                     .text_xs()
                                     .text_color(danger)
                                     .child(div().flex_1().min_w_0().child(e).child(div().child("Save is off until this is fixed.")))
-                                    .child(Button::new("revert-json").flex_none().small().outline().label("Revert").tooltip("Back to the record as it was before").on_click(cx.listener(|this, _, _, cx| this.revert_json(cx)))),
+                                    .child(Button::new("revert-json").flex_none().small().outline().label("Revert").on_click(cx.listener(|this, _, _, cx| this.revert_json(cx)))),
                             )
                         }),
 
@@ -4082,7 +4079,7 @@ impl TableTab {
                         });
                     })
                     .trigger(
-                        Button::new("changes-button").ghost().small().tooltip("What will be saved, as a list and as SQL, and the steps to it").child(
+                        Button::new("changes-button").ghost().small().tooltip("Review").child(
                             h_flex()
                                 .gap_1p5()
                                 .text_color(fg)
@@ -4105,7 +4102,7 @@ impl TableTab {
                     .small()
                     .label("Save")
                     .disabled(self.json_unfinished(cx))
-                    .tooltip_with_action("Save all changes in one transaction", &crate::Commit, None)
+                    .tooltip_with_action("Save", &crate::Commit, None)
                     .loading(self.committing)
                     .on_click(cx.listener(|this, _, window, cx| this.commit(window, cx))),
                 "⌘S",
@@ -4132,7 +4129,7 @@ impl TableTab {
                         }), cx),
                 )
                 .when(self.changes_tab == 1, |d| {
-                    d.child(Button::new("copy-changes-sql").small().ghost().icon(Icon::new(IconName::Copy)).label("Copy").tooltip("Copy SQL").on_click(cx.listener(|this, _, window, cx| {
+                    d.child(Button::new("copy-changes-sql").small().ghost().icon(Icon::new(IconName::Copy)).label("Copy").on_click(cx.listener(|this, _, window, cx| {
                         if let Some((_, editor)) = &this.changes_sql {
                             cx.write_to_clipboard(ClipboardItem::new_string(editor.read(cx).value().to_string()));
                             ui::notify_ok("Copied SQL", window, cx);
@@ -4189,7 +4186,7 @@ impl TableTab {
                     .hover(move |d| d.bg(hover))
                     .child(ui::swatch(color))
                     .child(words)
-                    .child(Button::new(("take-back", i)).xsmall().ghost().label("↺").tooltip("Undo only this change").on_click(cx.listener(move |this, _, window, cx| {
+                    .child(Button::new(("take-back", i)).xsmall().ghost().label("↺").tooltip("Undo").on_click(cx.listener(move |this, _, window, cx| {
                         cx.stop_propagation();
                         this.take_back(&back, window, cx);
                     })))
@@ -4380,7 +4377,7 @@ impl TableTab {
             Some(n) => format!("{} per page", group_thousands(n as usize)),
         };
         let now = self.row_limit;
-        Button::new("row-limit").small().ghost().label(label).dropdown_caret(true).tooltip("How many rows to show").on_click(cx.listener(move |_, ev: &ClickEvent, window, cx| {
+        Button::new("row-limit").small().ghost().label(label).dropdown_caret(true).on_click(cx.listener(move |_, ev: &ClickEvent, window, cx| {
             let this = cx.entity().downgrade();
             let menu = ui::ROW_LIMITS.iter().fold(crate::mac_menu::Menu::new(), |menu, &limit| {
                 let this = this.clone();
@@ -4497,7 +4494,7 @@ impl TableTab {
                     let switcher = ui::view_switcher(&names, &["⌥⌘1", "⌥⌘2", "⌥⌘3"], selected, pick.clone(), cx);
                     // Where the bar is narrow or the text large, the same three in a menu:
                     // what gives way is never the changes, Discard or Save.
-                    let menu = Button::new("view-switch").outline().small().label(names[selected]).dropdown_caret(true).tooltip("Rows, Schema or Definition").on_click(move |ev: &ClickEvent, window, cx| {
+                    let menu = Button::new("view-switch").outline().small().label(names[selected]).dropdown_caret(true).on_click(move |ev: &ClickEvent, window, cx| {
                         let item = |menu: crate::mac_menu::Menu, ix: usize| {
                             let pick = pick.clone();
                             menu.item(names[ix], move |window, cx| pick(ix, window, cx)).checked(ix == selected)
@@ -4538,7 +4535,7 @@ impl TableTab {
             .map(|s| match self.view {
                 _ if saving => s.child(self.changes_controls(cx)),
                 View::Content => s.child(self.render_table_actions(cx)),
-                View::Structure | View::Ddl => s.child(self.reload_button("Reload", cx)),
+                View::Structure | View::Ddl => s.child(self.reload_button(cx)),
             })
     }
 }

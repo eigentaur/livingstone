@@ -1235,7 +1235,7 @@ impl QueryTab {
     }
 
     fn format_button(&self) -> Button {
-        Button::new("format-menu").small().ghost().label("Format").dropdown_caret(true).tooltip("How SQL is laid out").on_click(|ev: &ClickEvent, window, cx| {
+        Button::new("format-menu").small().ghost().label("Format").dropdown_caret(true).on_click(|ev: &ClickEvent, window, cx| {
             let menu = Self::format_menu(cx);
             let at = ev.position();
             window.defer(cx, move |window, cx| crate::mac_menu::open(menu, at, window, cx));
@@ -1275,7 +1275,7 @@ impl QueryTab {
             .label(if auto { "Auto-commit" } else { "Manual commit" })
             .dropdown_caret(true)
             .disabled(!ready)
-            .tooltip(if auto { "Each statement is saved as soon as it runs" } else { "Statements wait in a transaction until you commit or roll back" })
+            .tooltip(if auto { "Saves as it runs" } else { "Saves when you commit" })
             .on_click(move |ev: &ClickEvent, window, cx| {
                 let Ok(menu) = tab.update(cx, |t, cx| t.mode_menu(cx)) else { return };
                 let at = ev.position();
@@ -1347,7 +1347,7 @@ impl Render for QueryTab {
                     .small()
                     .primary()
                     .label(if self.picked_sql(cx).is_some() { "Run Selection" } else { "Run" })
-                    .tooltip_with_action("Run all of it, or what is selected", &crate::Run, None)
+                    .tooltip_with_action("Run", &crate::Run, None)
                     .disabled(!ready)
                     .loading(running)
                     .on_click(cx.listener(|this, _, window, cx| this.run(window, cx))),
@@ -1359,10 +1359,10 @@ impl Render for QueryTab {
                     .small()
                     .outline()
                     .label("Save")
-                    .tooltip_with_action("Save query", &crate::SaveQuery, Some("QueryTab"))
+                    .tooltip_with_action("Save", &crate::SaveQuery, Some("QueryTab"))
                     .on_click(|_, window, cx| window.dispatch_action(Box::new(crate::SaveQuery), cx)),
             )
-            .when(running, |t| t.child(Button::new("cancel").small().danger().label("Cancel").tooltip_with_action("Cancel query", &crate::CancelQuery, None).on_click(cx.listener(|this, _, _, cx| this.cancel(cx)))))
+            .when(running, |t| t.child(Button::new("cancel").small().danger().label("Cancel").tooltip_with_action("Cancel", &crate::CancelQuery, None).on_click(cx.listener(|this, _, _, cx| this.cancel(cx)))))
             .child(div().flex_1())
             .when(self.tx != TxStatus::Idle, |t| {
                 t.child(div().text_xs().text_color(warn).child(if self.tx == TxStatus::Failed { "Transaction failed" } else { "In transaction" }))
@@ -1431,7 +1431,6 @@ impl Render for QueryTab {
                         let this = cx.entity().downgrade();
                         crate::save_export::button(
                             "export-result",
-                            "Save the result rows to a file",
                             self.picked(cx),
                             self.result.is_none(),
                             self.export_scope(cx),

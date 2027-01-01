@@ -170,7 +170,7 @@ impl Render for ColumnPicker {
                                     .cursor_pointer()
                                     .hover(|d| d.bg(hover))
                                     .child(svg().path(if on { crate::assets::PIN_FILLED_ICON } else { crate::assets::PIN_ICON }).size(px(15.)).text_color(if on { accent } else { faint }))
-                                    .tooltip(move |window, cx| Tooltip::new(if on { "Unpin" } else { "Pin to the left" }).build(window, cx))
+                                    .tooltip(move |window, cx| Tooltip::new(if on { "Unpin" } else { "Pin" }).build(window, cx))
                                     .on_click(cx.listener(move |this, _, _, cx| this.toggle_pin(i, cx))),
                             )
                     }))

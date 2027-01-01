@@ -30,13 +30,13 @@ fn extension(format: ExportFormat) -> &'static str {
 /// An "Export" button whose menu offers the formats.
 /// `scope`: what will be in the file, said above the formats.
 /// `rows`: how many picked rows it exports ("Export 3 Rows"), 0 for all of them.
-pub fn button(id: &'static str, tooltip: &'static str, rows: usize, disabled: bool, scope: Vec<String>, pick: PickFormat) -> impl IntoElement {
+pub fn button(id: &'static str, rows: usize, disabled: bool, scope: Vec<String>, pick: PickFormat) -> impl IntoElement {
     let label = match rows {
         0 => "Export".to_string(),
         1 => "Export 1 Row".to_string(),
         n => format!("Export {n} Rows"),
     };
-    let b = Button::new(id).ghost().label(label).tooltip(tooltip).disabled(disabled).small();
+    let b = Button::new(id).ghost().label(label).disabled(disabled).small();
     // At the bottom right of the window: the menu opens upwards.
     b.dropdown_menu_with_anchor(gpui_kit::Anchor::BottomRight, move |menu, _, _| {
         let menu = scope.iter().fold(menu, |menu, line| menu.label(line.clone()));

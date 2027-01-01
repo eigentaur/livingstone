@@ -616,7 +616,7 @@ impl FilterBar {
             .when(ix > 0, |d| {
                 d.cursor_pointer()
                     .hover(|s| s.text_color(theme.foreground))
-                    .tooltip(|window, cx| gpui_kit::component::tooltip::Tooltip::new("Match all rows (and) or any (or)").build(window, cx))
+                    .tooltip(|window, cx| gpui_kit::component::tooltip::Tooltip::new("Match all or any").build(window, cx))
                     .on_click(cx.listener(|this, _, _, cx| {
                         this.any = !this.any;
                         this.apply(cx);
@@ -723,7 +723,7 @@ impl FilterBar {
                     .ghost()
                     .label("−")
                     .disabled(blank)
-                    .tooltip("Remove this condition")
+                    .tooltip("Remove")
                     .on_click(cx.listener(move |this, _, window, cx| this.remove_row(ix, window, cx))),
             )
             .child(
@@ -731,7 +731,7 @@ impl FilterBar {
                     .small()
                     .ghost()
                     .label("+")
-                    .tooltip("Add a condition")
+                    .tooltip("Add")
                     .on_click(cx.listener(move |this, _, window, cx| this.add_row(ix + 1, window, cx))),
             ))
     }

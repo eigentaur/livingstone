@@ -154,7 +154,7 @@ pub fn header_buttons<V: 'static>(cx: &Context<V>) -> impl IntoElement {
                     .ghost()
                     .selected(captured)
                     .icon(Icon::empty().path(if captured { "icons/keyboard.svg" } else { "icons/keyboard-off.svg" }))
-                    .tooltip(if captured { "Give ⌘T, ⌘W and the like back to the browser" } else { "Let the app have ⌘T, ⌘W and the like (full screen)" })
+                    .tooltip(if captured { "Release shortcuts" } else { "Capture shortcuts" })
                     .on_click(cx.listener(|_, _, _, cx| {
                         toggle_keys();
                         cx.notify();

@@ -358,7 +358,7 @@ pub fn appearance_button(cx: &mut App) -> gpui_kit::component::button::Button {
     use gpui_kit::component::button::{Button, ButtonVariants as _};
     use gpui_kit::component::{Icon, Sizable as _};
     let icon = ["icons/sun.svg", "icons/moon.svg", crate::assets::CONTRAST_ICON][appearance(cx)];
-    Button::new("appearance").small().ghost().icon(Icon::empty().path(icon)).tooltip(if crate::WEB { "Light, dark or as your system" } else { "Light, dark or as the Mac" }).on_click(|ev: &ClickEvent, window, cx| {
+    Button::new("appearance").small().ghost().icon(Icon::empty().path(icon)).tooltip("Appearance").on_click(|ev: &ClickEvent, window, cx| {
         let current = appearance(cx);
         let menu = ["Light", "Dark", "System"].into_iter().enumerate().fold(crate::mac_menu::Menu::new(), |menu, (ix, name)| {
             menu.item(name, move |_, cx| set_appearance(ix, cx)).checked(ix == current)
