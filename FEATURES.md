@@ -10,7 +10,7 @@
 - **Tunnels that recover.** Reach a database through SSH, with your own SSH config, or inside a Kubernetes cluster. Drop the connection and your next action reconnects. Unsaved edits survive.
 - **Every row as a form.** Open any row as editable fields or editable JSON.
 - **Follow foreign keys.** ⌘O opens the related rows in a new tab. Schema links to the tables a table points at and the ones that point back.
-- **Let your agent in.** **New.** Claude and other MCP agents can read your open database, open filtered tables and write queries for you to run. Off until you turn it on for a connection.
+- **Bring your own agent.** **New.** Claude and other MCP agents can read your open database, open filtered tables and write queries for you to run.
 - **Schema and SQL.** Columns, keys, indexes, checks, triggers and comments, and the SQL to recreate the table.
 - **Saved queries.** Keep queries per connection, in folders.
 - **Export.** Tables and results to CSV or JSON. Copy pastes cleanly into a spreadsheet.

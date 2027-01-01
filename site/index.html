@@ -56,6 +56,7 @@
   .features h3 .new { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--blue); background: rgb(47 111 228 / .1); padding: 2px 7px; border-radius: 999px; vertical-align: 3px; margin-left: 6px; }
   .features code { font: 0.9em ui-monospace, "SF Mono", Menlo, monospace; }
   .more { text-align: center; padding-bottom: 96px; margin: 0; }
+  .scope + .features { padding: 16px 0 48px; }
   .more a { color: var(--blue); text-decoration: none; font-weight: 600; }
   @media (max-width: 860px) { .features { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 560px) { .features { grid-template-columns: 1fr; } h1 { font-size: 44px; } }
@@ -154,17 +155,35 @@
   <section class="scope">
     <h2>An explorer, not a manager</h2>
     <div class="text">
-    <p>Livingstone is for finding your way around a database. See which tables there are, how they connect and what's in them. Fix a value or run a query, and get back to work.</p>
+    <p>Most database tools grow into admin consoles. Livingstone stays an explorer. It never freezes, and it treats your data like it matters.</p>
+    </div>
+  </section>
+<!-- features:start -->
+    <div class="features">
+      <div><h3>The millionth row, instantly</h3><p>Pages load by key, not OFFSET, so the millionth row comes as fast as the first. Filter, sort, hide and pin columns.</p></div>
+      <div><h3>Edits that can&#x27;t half-happen</h3><p>Change cells, add and delete rows. Nothing is written until ⌘S. Then it all commits in one transaction, or none of it does. If someone else changed the same cells, you see both values and choose.</p></div>
+      <div><h3>Read-only that holds</h3><p>Mark a connection read-only and the database itself refuses writes.</p></div>
+      <div><h3>Queries that block nothing</h3><p>Each tab has its own connection. Run a slow query and keep browsing. SQL is formatted as it runs. ⌘Z undoes that.</p></div>
+      <div><h3>SQLite on a server <span class="new">New</span></h3><p>Open a SQLite file on any server you reach with SSH. Rows arrive as you scroll, straight from the real database. Nothing is copied. The server needs <code>sqlite3</code>.</p></div>
+      <div><h3>Tunnels that recover</h3><p>Reach a database through SSH, with your own SSH config, or inside a Kubernetes cluster. Drop the connection and your next action reconnects. Unsaved edits survive.</p></div>
+    </div>
+<!-- features:end -->
+  <p class="more"><a href="https://github.com/eigentaur/livingstone/blob/main/FEATURES.md">All the features →</a></p>
+  <section class="made">
+    <h2>Bring your own agent</h2>
+    <div>
+      <p>Claude Code, Codex, Copilot and any other MCP agent can read your open database. They can't write. SQL that changes data waits in a query tab for you to run.</p>
+      <a class="btn" href="https://github.com/eigentaur/livingstone/blob/main/docs/agents.md">Set up your agent</a>
     </div>
   </section>
   <section class="made">
-    <h2>Human-led development</h2>
-    <p>I decide what gets built and how it should feel. AI writes all the code, in a tight feedback loop. We've repeated the process hundreds of times already.</p>
+    <h2>Human-driven development</h2>
+    <p>AI writes all the code, in a tight loop with me. I say what gets built, judge every result and send it back until it feels right.</p>
   </section>
   <section class="made">
     <h2>Free and open source</h2>
     <div>
-      <p>Livingstone is free to use, at home or at work. It has no accounts and no tracking. If you like it, consider donating.</p>
+      <p>Free at home or at work. No accounts. No tracking. If you like it, consider donating.</p>
       <a class="btn" href="https://github.com/sponsors/eigentaur">Donate</a>
     </div>
   </section>

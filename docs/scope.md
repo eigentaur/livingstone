@@ -20,7 +20,7 @@ A database explorer for the Mac. Find your way around a Postgres or SQLite datab
 - **A reporting tool.** No charts, no dashboards. Export to CSV or JSON and use a tool made for that.
 - **A client for every database.** Postgres and SQLite, done well. More may come, but only databases with tables and SQL.
 - **A team product.** No shared workspaces, sync or cloud.
-- **An AI app.** No chat of its own. You can let your own agent in, and it can only read. SQL that changes data waits for you to run it.
+- **An AI app.** No chat of its own. Bring your own agent. It can only read. SQL that changes data waits for you to run it.
 
 Any SQL still runs in a query tab, `CREATE TABLE` included. Livingstone just doesn't build screens for it.
 

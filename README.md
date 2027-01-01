@@ -24,9 +24,9 @@ Most database tools grow into admin consoles. Livingstone stays an explorer. It 
 All of them: [FEATURES.md](FEATURES.md).
 <!-- features:end -->
 
-## Let your agent in
+## Bring your own agent
 
-Claude and other MCP agents can read your open database. They can't write: SQL that changes data waits in a query tab for you to run. Off until you turn it on.
+Claude and other MCP agents can read your open database. They can't write: SQL that changes data waits in a query tab for you to run.
 
 ```sh
 claude mcp add livingstone -- /Applications/Livingstone.app/Contents/MacOS/livingstone mcp
@@ -34,9 +34,9 @@ claude mcp add livingstone -- /Applications/Livingstone.app/Contents/MacOS/livin
 
 [What agents can do](docs/agents.md)
 
-## Human-led, AI-built
+## Human-driven development
 
-I decide what gets built and how it feels. AI writes all the code. What's missing is missing on purpose: [what it is, and isn't](docs/scope.md).
+AI writes all the code, in a tight loop with me. I say what gets built, judge every result and send it back until it feels right. What's missing is missing on purpose: [what it is, and isn't](docs/scope.md).
 
 ## Free and open source
 
